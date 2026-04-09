@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Kalkulator · Z-Tools</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0f1e, #0a1a2a);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .calculator {
+            background: rgba(26, 26, 46, 0.95);
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid #00ff88;
+            max-width: 400px;
+            width: 100%;
+        }
+        .display {
+            background: #0a0a1a;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            border: 1px solid #2c3e3e;
+        }
+        .display input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #00ff88;
+            font-size: 48px;
+            text-align: right;
+            font-weight: bold;
+            outline: none;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        button {
+            background: #1e2a3a;
+            border: none;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            color: white;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .operator {
+            background: #00ff88;
+            color: #000;
+        }
+        .clear {
+            background: #ff3366;
+            color: white;
+        }
+        .equals {
+            background: #ffaa44;
+            color: #000;
+        }
+        .zero {
+            grid-column: span 2;
+        }
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 11px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+<div class="calculator">
+    <div class="display">
+        <input type="text" id="display" value="0" readonly>
+    </div>
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button class="clear" onclick="deleteLast()">⌫</button>
+        <button class="operator" onclick="appendOperator('/')">÷</button>
+        <button class="operator" onclick="appendOperator('*')">×</button>
+        
+        <button onclick="appendNumber('7')">7</button>
+        <button onclick="appendNumber('8')">8</button>
+        <button onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="appendOperator('-')">-</button>
+        
+        <button onclick="appendNumber('4')">4</button>
+        <button onclick="appendNumber('5')">5</button>
+        <button onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="appendOperator('+')">+</button>
+        
+        <button onclick="appendNumber('1')">1</button>
+        <button onclick="appendNumber('2')">2</button>
+        <button onclick="appendNumber('3')">3</button>
+        <button class="equals" onclick="calculate()">=</button>
+        
+        <button class="zero" onclick="appendNumber('0')">0</button>
+        <button onclick="appendNumber('.')">.</button>
+    </div>
+    <footer>Kalkulator sederhana | Hasil akurat</footer>
+</div>
+
+<script>
+    const display = document.getElementById('display');
+    let currentInput = '0';
+    let waitingForOperand = false;
+    let operator = null;
+    let previousValue = null;
+
+    function updateDisplay() {
+        display.value = currentInput;
+    }
+
+    function appendNumber(num) {
+        if (waitingForOperand) {
+            currentInput = num;
+            waitingForOperand = false;
+        } else {
+            currentInput = currentInput === '0' ? num : currentInput + num;
+        }
+        updateDisplay();
+    }
+
+    function appendOperator(op) {
+        if (operator && !waitingForOperand) {
+            calculate();
+        }
+        previousValue = parseFloat(currentInput);
+        operator = op;
+        waitingForOperand = true;
+    }
+
+    function calculate() {
+        if (!operator || waitingForOperand) return;
+        const current = parseFloat(currentInput);
+        let result = 0;
+        switch (operator) {
+            case '+': result = previousValue + current; break;
+            case '-': result = previousValue - current; break;
+            case '*': result = previousValue * current; break;
+            case '/': result = previousValue / current; break;
+            default: return;
+        }
+        currentInput = result.toString();
+        operator = null;
+        waitingForOperand = false;
+        updateDisplay();
+    }
+
+    function clearDisplay() {
+        currentInput = '0';
+        operator = null;
+        waitingForOperand = false;
+        previousValue = null;
+        updateDisplay();
+    }
+
+    function deleteLast() {
+        if (currentInput.length > 1) {
+            currentInput = currentInput.slice(0, -1);
+        } else {
+            currentInput = '0';
+        }
+        updateDisplay();
+    }
+</script>
+</body>
+</html>
